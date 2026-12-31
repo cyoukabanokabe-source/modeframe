@@ -19,3 +19,16 @@ Resume
 Cannot read settings. Using defaults.
 Startup unavailable. Check path, permissions and conflicts.
 Loaded the previous settings from the backup.
+Help and reports
+Contact BOOTH shop
+GitHub (public)
+Support ¥100
+For private help, use the shop contact link on BOOTH. Do not post logs on public GitHub issues.
+Local error log · No automatic sending
+Review up to 20 events (UTC, version, code). Paste only in a private BOOTH message.
+Copy log and open BOOTH
+Log unavailable. Check diagnostics.log.
+Could not open the browser.
+Copy failed. Nothing sent.
+Close
+Copied only. Use the shop contact link on BOOTH to paste and send privately.
