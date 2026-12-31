@@ -10,7 +10,7 @@ using System.Windows.Forms;
 using Timer = System.Windows.Forms.Timer;
 [assembly:System.Reflection.AssemblyProduct("ModeFrame")]
 [assembly:System.Reflection.AssemblyCopyright("Copyright (c) 2026 ModeFrame contributors")]
-[assembly:System.Reflection.AssemblyVersion("0.5.0.0")]
+[assembly:System.Reflection.AssemblyVersion("0.5.1.0")]
 
 sealed partial class ModeFrame : ApplicationContext {
     [DllImport("user32.dll")] static extern bool SetProcessDpiAwarenessContext(IntPtr value);
@@ -22,7 +22,7 @@ sealed partial class ModeFrame : ApplicationContext {
     readonly Timer timer = new Timer { Interval=100 };
     readonly string[] t=Labels.Text;
     readonly string path=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"ModeFrame","caption.txt");
-    readonly int[] defaults={0x00ae73,0xf27a16,1,0,0};
+    readonly int[] defaults={0x00ae73,0xf27a16,1,1,0};
     int[] settings;
     readonly string[] names={"Codex","ChatGPT"};
     volatile bool paused,done;

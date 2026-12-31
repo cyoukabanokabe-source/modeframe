@@ -1,4 +1,4 @@
-# アプリ色変え 0.5.0　公開候補版・操作説明と機能仕様
+# アプリ色変え 0.5.1　公開候補版・操作説明と機能仕様
 
 使い方は普段のAIにも質問できます。アプリ色変えフォルダー直下の README.md（このファイル）を添付して「色が変わらないときは？」などと質問してください。添付制限はサービスにより異なります。画面画像を追加する場合は個人情報や鍵を隠してください。AIの回答には誤りがあり得ます。AIは版を照合し、資料にない動作は推測で断定せず、必要な追加情報を求めてください。
 
@@ -8,7 +8,7 @@
 
 ModeFrame は個人開発の非公式ツールです。OpenAI による提供・承認は受けていません。ChatGPT と Codex は対象を示す名称です。対象アプリは別途必要です。
 
-この候補版は未署名です。実行前に PowerShell で Get-FileHash -Algorithm SHA256 .\ModeFrame-0.5.0-windows.zip を実行し、信頼できる別経路で入手した SHA256SUMS.txt の同名行と比較してください。出所を確認できない場合や不一致の場合は実行せず、Windows の保護機能を無効にしないでください。
+この候補版は未署名です。実行前に PowerShell で Get-FileHash -Algorithm SHA256 .\ModeFrame-0.5.1-windows.zip を実行し、信頼できる別経路で入手した SHA256SUMS.txt の同名行と比較してください。出所を確認できない場合や不一致の場合は実行せず、Windows の保護機能を無効にしないでください。
 
 ## 起動と操作
 
@@ -16,7 +16,7 @@ Windows 11 x64 と .NET Framework 4.8 以上を使います。実行版ZIPを自
 
 ![設定画面](settings.png)
 
-- 「Codexを着色する」は初期状態でオン（緑 #00AE73）、「ChatGPTを着色する」はオフ（着色なし）です。両方オン、片方だけオン、両方オフを選べます。チェックを付けると下の色ボタンが使えます。ChatGPTの選択前の色はオレンジ #F27A16 です。チェックを外しても選択色を保持します。
+- 初期状態では「Codexを着色する」（緑 #00AE73）と「ChatGPTを着色する」（オレンジ #F27A16）が両方オンです。両方オン、片方だけオン、両方オフを選べます。チェックを付けると下の色ボタンが使えます。保存済みのオン・オフは更新後も引き継ぎます。チェックを外しても選択色を保持します。
 - 「色を初期値に戻す」は両モードの色と着色チェックのみを戻します。「一時停止」は一時的に両方の着色を止め、次回起動時は解除されます。
 - 「Windowsへのサインイン時に自動起動する」は初期オフです。オンにすると現在のWindowsユーザーだけに起動先を登録します。解除するときやアプリを移動・削除する前はオフにしてください。
 - 「起動時に設定画面を開かず通知領域に格納する」も初期オフです。手動起動・自動起動の両方に適用します。両項目をオンにすると、Windowsへのサインイン後に設定画面を開かず常駐します。
@@ -49,7 +49,7 @@ To translate the UI, copy lang/template.txt to lang/fr-FR.txt for French (France
 
 ## English quick start
 
-Unofficial Windows 11 x64 tool. This build is unsigned. Verify the ZIP against an independently trusted SHA-256 digest. Extract the Windows ZIP to a private local folder and run ModeFrame.exe. Open the ChatGPT sidebar. Codex defaults to green and ChatGPT to no tint. Mode detection was tested with the Japanese ChatGPT UI. Close hides settings in the tray. Open the EXE again to show settings. Disable login startup and select Exit before moving or removing the folder.
+Unofficial Windows 11 x64 tool. This build is unsigned. Verify the ZIP against an independently trusted SHA-256 digest. Extract the Windows ZIP to a private local folder and run ModeFrame.exe. Open the ChatGPT sidebar. Both tints are on by default (green for Codex, orange for ChatGPT). Saved choices are preserved on update. Mode detection was tested with the Japanese ChatGPT UI. Close hides settings in the tray. Open the EXE again to show settings. Disable login startup and select Exit before moving or removing the folder.
 
 ## ライセンスと依存関係
 
@@ -57,11 +57,11 @@ Unofficial Windows 11 x64 tool. This build is unsigned. Verify the ZIP against a
 
 ## Code signing policy
 
-**v0.5.0-beta is unsigned.** ModeFrame is seeking free code signing through SignPath Foundation. Acceptance is pending. The following attribution applies only to future releases explicitly identified as signed after approval.
+**v0.5.1-beta is unsigned.** ModeFrame is seeking free code signing through SignPath Foundation. Acceptance is pending. The following attribution applies only to future releases explicitly identified as signed after approval.
 
 > Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
 
-現行の v0.5.0 β は未署名です。財団の承認後、署名済みと明示した版に限り、上記の署名提供元の表記が適用されます。
+現行の v0.5.1 β は未署名です。財団の承認後、署名済みと明示した版に限り、上記の署名提供元の表記が適用されます。
 
 - Author and committer, reviewer, and signing approver: [@cyoukabanokabe-source](https://github.com/cyoukabanokabe-source), the individual maintainer. These roles are held by the same person.
 - External changes require maintainer review, including build scripts and workflows. Signing requires MFA on GitHub and SignPath, a verifiable GitHub-hosted build of reviewed source, and manual approval of each request. Only the project's own ModeFrame.exe may be signed.

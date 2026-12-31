@@ -119,7 +119,7 @@ sealed partial class ModeFrame {
         pauseButton=ActionButton(t[3],193,288,120,delegate{paused=!paused;RefreshControls();Render();});
         ActionButton(t[13],322,288,154,delegate{dialog.WindowState=FormWindowState.Minimized;});
         ActionButton(t[5],356,338,120,delegate{ExitThread();});
-        Caption("v0.5.0",24,341,215);
+        Caption("v0.5.1",24,341,215);
         dialog.LocationChanged+=delegate{
             if(dialog.WindowState==FormWindowState.Normal && dialog.Left>-30000 && dialog.Width>300)
                 normalBounds=dialog.Bounds;
