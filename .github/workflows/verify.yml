@@ -1,0 +1,41 @@
+name: ModeFrame Windows verification
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '*.cs'
+      - 'mode.ico'
+      - 'build.ps1'
+      - 'tests/**'
+      - '.github/workflows/verify.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: windows-2022
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - name: Check out the selected commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Compile ModeFrame and check product metadata
+        run: |
+          .\build.ps1
+          $info = (Get-Item -LiteralPath .\build\ModeFrame.exe).VersionInfo
+          if ($info.ProductName -cne 'ModeFrame' -or
+              $info.ProductVersion -notmatch '^\d+\.\d+\.\d+\.\d+$' -or
+              $info.FileVersion -cne $info.ProductVersion) {
+            throw 'Unexpected executable metadata'
+          }
+          $info | Format-List ProductName, ProductVersion, FileVersion
+          Get-FileHash -Algorithm SHA256 .\build\ModeFrame.exe | Format-List
+      - name: Test settings, recovery and startup with isolated data
+        run: .\tests\Test-Security.ps1
