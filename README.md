@@ -54,3 +54,15 @@ Unofficial Windows 11 x64 tool. This build is unsigned. Verify the ZIP against a
 ## ライセンスと依存関係
 
 実行版・ソース版は MIT License です。再配布時は同梱の LICENSE の著作権表示と許諾文を保持してください。動作保証はありません。Windows と .NET Framework はOS側のものを利用します。外部ライブラリ、ランタイム、ChatGPT 本体は同梱しません。各製品には各提供元の利用条件が適用されます。
+
+## Code signing policy
+
+**v0.5.0-beta is unsigned.** ModeFrame is seeking free code signing through SignPath Foundation. Acceptance is pending. The following attribution applies only to future releases explicitly identified as signed after approval.
+
+> Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
+
+現行の v0.5.0 β は未署名です。財団の承認後、署名済みと明示した版に限り、上記の署名提供元の表記が適用されます。
+
+- Author and committer, reviewer, and signing approver: [@cyoukabanokabe-source](https://github.com/cyoukabanokabe-source), the individual maintainer. These roles are held by the same person.
+- External changes require maintainer review, including build scripts and workflows. Signing requires MFA on GitHub and SignPath, a verifiable GitHub-hosted build of reviewed source, and manual approval of each request. Only the project's own ModeFrame.exe may be signed.
+- **Privacy policy** — ModeFrame runs locally. It does not send data over the network, collect telemetry, take screenshots, or store conversations. It reads the mode selector using Windows UI Automation. Color and startup preferences are stored locally. The optional login entry applies only to the current Windows user. The separate ChatGPT application is outside the scope of this policy.
