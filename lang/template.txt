@@ -1,0 +1,21 @@
+Mode Frame
+Color {0}
+No tint
+Pause
+Reset colors
+Exit
+Waiting
+Startup
+Could not save. Changes apply to this session only.
+Settings
+Color error
+Start when I sign in to Windows
+Start in the notification area without showing settings
+Hide to tray
+Could not change automatic startup.
+Title bar colors
+Auto-saved. Startup options apply at the next launch.
+Resume
+Cannot read settings. Using defaults.
+Startup unavailable. Check path, permissions and conflicts.
+Loaded the previous settings from the backup.
