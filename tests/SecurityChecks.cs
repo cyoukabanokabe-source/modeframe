@@ -61,6 +61,7 @@ sealed partial class ModeFrame {
         using(var app=new ModeFrame(Path.Combine(dir,"caption.txt"))){
             app.LoadOptions();
             Verify(app.settings.SequenceEqual(app.defaults),"missing file");
+            Verify(app.settings.SequenceEqual(new[]{0x00ae73,0xf27a16,1,1,0}),"both modes tinted on first launch");
             app.Invalid("empty");
             app.Invalid("truncated","1","2");
             app.Invalid("extra data","1","2","1","0","1","unrelated");
@@ -149,6 +150,15 @@ sealed partial class ModeFrame {
             app.LoadOptions();
             Verify(app.settings.SequenceEqual(app.defaults),"legacy defaults");
             File.Delete(legacy);
+            app.settings=new[]{1,2,0,0,1};
+            app.ResetColors();
+            Verify(app.settings.SequenceEqual(new[]{0x00ae73,0xf27a16,1,1,1}) &&
+                   app.tint[0].Checked && app.tint[1].Checked && app.colors[1].Enabled,
+                   "reset restores both tints and preserves tray preference");
+            app.Persist();
+            app.LoadOptions();
+            Verify(app.settings.SequenceEqual(new[]{0x00ae73,0xf27a16,1,1,1}),"reset survives reload");
+            File.Delete(app.path);
             var lang=Directory.CreateDirectory(Path.Combine(dir,"lang"));
             var langfile=Path.Combine(lang.FullName,"fr-FR.txt");
             File.WriteAllLines(langfile,new[]{"Fenêtre","{1}",""});
