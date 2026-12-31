@@ -10,7 +10,7 @@ using System.Windows.Forms;
 using Timer = System.Windows.Forms.Timer;
 [assembly:System.Reflection.AssemblyProduct("ModeFrame")]
 [assembly:System.Reflection.AssemblyCopyright("Copyright (c) 2026 ModeFrame contributors")]
-[assembly:System.Reflection.AssemblyVersion("0.5.1.0")]
+[assembly:System.Reflection.AssemblyVersion("0.6.0.0")]
 
 sealed partial class ModeFrame : ApplicationContext {
     [DllImport("user32.dll")] static extern bool SetProcessDpiAwarenessContext(IntPtr value);
@@ -39,7 +39,7 @@ sealed partial class ModeFrame : ApplicationContext {
         int pid,reset=-1;
         // The previous window may have closed. Don't color a recycled handle.
         if(GetWindowThreadProcessId(painted,out pid)!=0 && pid==paintedPid && Target.Trusted(pid) &&
-           DwmSetWindowAttribute(painted,CaptionColor,ref reset,4)<0)return false;
+           DwmSetWindowAttribute(painted,CaptionColor,ref reset,4)<0){Note(Fault.Restore);return false;}
         painted=IntPtr.Zero;
         return true;
     }
@@ -49,8 +49,8 @@ sealed partial class ModeFrame : ApplicationContext {
         if(painted==state.Window && paintedColor==color &&
            Stopwatch.GetTimestamp()-lastPaint<RefreshInterval)return true;
         int pid;
-        if(GetWindowThreadProcessId(state.Window,out pid)==0 || pid!=state.Pid || !Target.Trusted(pid) ||
-           DwmSetWindowAttribute(state.Window,CaptionColor,ref color,4)<0)return false;
+        if(GetWindowThreadProcessId(state.Window,out pid)==0 || pid!=state.Pid || !Target.Trusted(pid))return false;
+        if(DwmSetWindowAttribute(state.Window,CaptionColor,ref color,4)<0){Note(Fault.Paint);return false;}
         painted=state.Window;
         paintedPid=pid;
         paintedColor=color;
@@ -119,7 +119,8 @@ sealed partial class ModeFrame : ApplicationContext {
                 int mode=button==null ? -1 : Parse(button.Current.Name);
                 if(mode<0){button=null;current=null;}
                 else current=new State{Window=window,Mode=mode,Pid=owner};
-            } catch(Exception){current=null;button=null;window=IntPtr.Zero;}
+            } catch(System.Windows.Automation.ElementNotAvailableException){current=null;button=null;window=IntPtr.Zero;}
+            catch(Exception){Note(Fault.DetectMode);current=null;button=null;window=IntPtr.Zero;}
             finally {Thread.Sleep(button==null?1050:320);}
         }
     }
@@ -150,7 +151,7 @@ sealed partial class ModeFrame : ApplicationContext {
         saveDelay.Stop();
         try{
             LocalFiles.Store(path,settings);
-        }catch(Exception){MessageBox.Show(t[8],t[0]);}
+        }catch(Exception){Note(Fault.SaveSettings);MessageBox.Show(t[8],t[0]);}
         Render();
     }
     void Menu(ContextMenuStrip m){
@@ -158,6 +159,7 @@ sealed partial class ModeFrame : ApplicationContext {
         m.Items.Clear();
         foreach(var item in previous)item.Dispose();
         m.Items.Add(t[9],null,delegate{OpenSettings();});
+        m.Items.Add(t[21],null,delegate{ShowHelp();});
         m.Items.Add(new ToolStripSeparator());
         for(int i=0;i<2;i++){
             int key=i;
@@ -186,10 +188,11 @@ sealed partial class ModeFrame : ApplicationContext {
             if(!File.Exists(backup)){settings=LocalFiles.ReadOptions(legacy,true,defaults);return;}
         }catch(Exception){}
         try{settings=LocalFiles.ReadOptions(backup,false,defaults);}
-        catch(Exception){MessageBox.Show(t[18],t[0]);return;}
-        MessageBox.Show(t[20],t[0]);
+        catch(Exception){Note(Fault.ReadSettings);MessageBox.Show(t[18],t[0]);return;}
+        Note(Fault.BackupUsed);MessageBox.Show(t[20],t[0]);
     }
     ModeFrame(){
+        diagnostics=new DiagnosticLog(path);
         LoadOptions();
         var menu=new ContextMenuStrip{RenderMode=ToolStripRenderMode.System};
         menu.Opening+=delegate(object sender,System.ComponentModel.CancelEventArgs e){Menu(menu);e.Cancel=false;};

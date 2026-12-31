@@ -6,7 +6,7 @@ using System.Text;
 
 static class LocalFiles {
     public const int ConfigLimit=1024;
-    static void CheckPath(string path){
+    internal static void CheckPath(string path){
         var dir=Path.GetDirectoryName(path);
         if(!Path.IsPathRooted(path) || path.StartsWith(@"\\",StringComparison.Ordinal) ||
            (File.GetAttributes(dir)&FileAttributes.ReparsePoint)!=0)

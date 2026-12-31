@@ -58,7 +58,7 @@ sealed partial class ModeFrame {
                 autoStart.Checked=OurCommand(value);
                 autoStart.Enabled=autoStart.Checked || (value==null && SafeStartup(Application.ExecutablePath));
             }
-        }catch(Exception){autoStart.Enabled=false;}
+        }catch(Exception){Note(Fault.ReadStartup);autoStart.Enabled=false;}
         autoStart.Text=autoStart.Enabled?t[11]:t[19];
     }
     void ChangeStartup(){
@@ -72,7 +72,7 @@ sealed partial class ModeFrame {
                 else if(prior!=null)key.DeleteValue(RunName);
                 if(OurCommand(key.GetValue(RunName,null,RegistryValueOptions.DoNotExpandEnvironmentNames))!=autoStart.Checked)throw new InvalidOperationException();
             }
-        }catch(Exception){RefreshControls();MessageBox.Show(dialog,t[14],t[0]);}
+        }catch(Exception){Note(Fault.ChangeStartup);RefreshControls();MessageBox.Show(dialog,t[14],t[0]);}
     }
     string ColorLabel(int key){
         return settings[2+key]==0?t[2]:"#"+settings[key].ToString("X6");
@@ -119,7 +119,8 @@ sealed partial class ModeFrame {
         pauseButton=ActionButton(t[3],193,288,120,delegate{paused=!paused;RefreshControls();Render();});
         ActionButton(t[13],322,288,154,delegate{dialog.WindowState=FormWindowState.Minimized;});
         ActionButton(t[5],356,338,120,delegate{ExitThread();});
-        Caption("v0.5.1",24,341,215);
+        Caption("v"+DiagnosticLog.Version,24,341,80);
+        ActionButton(t[21],112,338,232,ShowHelp);
         dialog.LocationChanged+=delegate{
             if(dialog.WindowState==FormWindowState.Normal && dialog.Left>-30000 && dialog.Width>300)
                 normalBounds=dialog.Bounds;
