@@ -12,7 +12,7 @@ New-Item -ItemType Directory -Path build -Force | Out-Null
 $file="build\COLOR005-$Step-$(Get-Date -Format yyyyMMdd-HHmmss).csv"
 if($Step -ne 'live'){
     $fx="$env:windir\Microsoft.NET\Framework64\v4.0.30319"
-    & "$fx\csc.exe" /nologo /target:exe /main:MemoryProbe /optimize+ /codepage:65001 /win32icon:mode.ico /out:build\MemoryProbe.exe /lib:"$fx\WPF" /r:UIAutomationClient.dll,UIAutomationTypes.dll,WindowsBase.dll ModeFrame.cs Labels.cs LocalFiles.cs Target.cs Settings.cs tests\MemoryProbe.cs
+    & "$fx\csc.exe" /nologo /target:exe /main:MemoryProbe /optimize+ /codepage:65001 /win32icon:mode.ico /out:build\MemoryProbe.exe /lib:"$fx\WPF" /r:UIAutomationClient.dll,UIAutomationTypes.dll,WindowsBase.dll ModeFrame.cs Labels.cs LocalFiles.cs Target.cs Settings.cs Support.cs tests\MemoryProbe.cs
     if($LASTEXITCODE){throw 'Build failed'}
     $test=Start-Process -FilePath "$pwd\build\MemoryProbe.exe" -ArgumentList $Step,"$Count" -WindowStyle Hidden -RedirectStandardOutput $file -PassThru
     if(!$test.HasExited){try{$test.PriorityClass='BelowNormal'}catch{if(!$test.HasExited){throw}}}

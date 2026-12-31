@@ -166,6 +166,30 @@ sealed partial class ModeFrame {
             Verify(text[0]=="Fenêtre" && text[1]=="Color {0}" && text[2]=="No tint","custom translation and placeholder fallback");
             File.Delete(langfile);
             lang.Delete(false);
+            var log=Path.Combine(dir,"diagnostics.log");
+            app.diagnostics=new DiagnosticLog(app.path);
+            Verify(app.diagnostics.Preview().EndsWith(" | 0\r\n") && !File.Exists(log),"empty preview without file creation");
+            app.Note(Fault.Paint);app.Note(Fault.Paint);
+            var report=app.diagnostics.Preview();
+            Verify(File.ReadAllLines(log).Length==1 && report.EndsWith(" Paint"),"coalesce repeated fault");
+            string copied=null,opened=null;
+            ShareReport(report,s=>copied=s,s=>opened=s);
+            Verify(copied==report && opened==ContactPage && opened.StartsWith("https://ashide-lab.booth.pm/items/9592230#") &&
+                !opened.Contains("Paint") && !opened.Contains("?"),"preview copied with fixed private contact destination");
+            opened=null;
+            try{ShareReport(report,s=>{throw new IOException();},s=>opened=s);}catch(IOException){}
+            Verify(opened==null,"copy failure stops browser");
+            for(int i=0;i<21;i++)new DiagnosticLog(app.path).Record(Fault.Browser);
+            Verify(File.ReadAllLines(log).Length==20 && !app.diagnostics.Preview().Contains("Paint"),"latest 20 only");
+            foreach(var bad in new[]{"2026-12-31 12:00Z 0.6.0 Paint\nsecret=dummy","2026-12-31 12:00Z 0.6.0 Unknown",new string('x',2049)}){
+                File.WriteAllText(log,bad);
+                bool blocked=false;
+                try{app.diagnostics.Preview();}catch(InvalidDataException){blocked=true;}
+                Verify(blocked,"invalid diagnostic data rejected");
+            }
+            app.Note(Fault.Browser);
+            Verify(File.ReadAllText(log).Length==2049,"preserve malformed log");
+            File.Delete(log);
 
             Directory.Delete(dir,false);
         }
