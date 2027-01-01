@@ -1,8 +1,8 @@
-Mode Frame
+ChatGPT・Codex色分け
 Color {0}
 No tint
 Pause
-Reset colors
+Reset display
 Exit
 Waiting
 Startup
@@ -13,7 +13,7 @@ Start when I sign in to Windows
 Start in the notification area without showing settings
 Hide to tray
 Could not change automatic startup.
-Title bar colors
+Mode colors
 Auto-saved. Startup options apply at the next launch.
 Resume
 Cannot read settings. Using defaults.
@@ -32,3 +32,36 @@ Could not open the browser.
 Copy failed. Nothing sent.
 Close
 Copied only. Use the shop contact link on BOOTH to paste and send privately.
+Mode
+Color
+Display
+Width
+Transparency %
+Windows default
+Top
+Frame
+Left
+Bottom
+Right
+Top + left
+All except Windows default use overlays. Width scales with display DPI.
+Updates
+Fully automatic
+Update on exit
+Ask before updating
+Manual
+Check now
+Update history
+Checking…
+Up to date
+Verified. Installs when you exit.
+Download, verify and install on exit?
+Check or verification failed. No update made.
+Installation failed. Check files and permissions.
+Updated
+Downloading and verifying…
+Automatic modes contact GitHub on startup. Hiding to tray does not exit.
+Local developer updates
+Automatic mode restarts the app when hidden. Manual mode never checks automatically.
+Later
+New version
