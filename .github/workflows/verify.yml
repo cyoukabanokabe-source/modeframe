@@ -30,7 +30,7 @@ jobs:
         run: |
           .\build.ps1
           $info = (Get-Item -LiteralPath .\build\ModeFrame.exe).VersionInfo
-          if ($info.ProductName -cne 'ModeFrame' -or
+          if ($info.ProductName -cne 'ChatGPT・Codex色分け' -or
               $info.ProductVersion -notmatch '^\d+\.\d+\.\d+\.\d+$' -or
               $info.FileVersion -cne $info.ProductVersion) {
             throw 'Unexpected executable metadata'
@@ -39,3 +39,5 @@ jobs:
           Get-FileHash -Algorithm SHA256 .\build\ModeFrame.exe | Format-List
       - name: Test settings, recovery and startup with isolated data
         run: .\tests\Test-Security.ps1
+      - name: Verify isolated update and recovery
+        run: .\tests\Test-Update.ps1
