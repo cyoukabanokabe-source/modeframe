@@ -36,11 +36,8 @@ sealed class TestHive : IDisposable {
 sealed partial class ModeFrame {
     ModeFrame(string testPath){
         path=testPath;
-        autoStart=new CheckBox();
-        autoStart.CheckedChanged+=delegate{ChangeStartup();};
-        startHidden=new CheckBox();
-        pauseButton=new Button();
-        for(int i=0;i<2;i++){colors[i]=new Button();tint[i]=new CheckBox();}
+        settings=(int[])defaults.Clone();
+        BuildSettings();
     }
     static int passed;
     static void Verify(bool ok,string name){
@@ -61,7 +58,7 @@ sealed partial class ModeFrame {
         using(var app=new ModeFrame(Path.Combine(dir,"caption.txt"))){
             app.LoadOptions();
             Verify(app.settings.SequenceEqual(app.defaults),"missing file");
-            Verify(app.settings.SequenceEqual(new[]{0x00ae73,0xf27a16,1,1,0}),"both modes tinted on first launch");
+            Verify(app.settings.SequenceEqual(LocalFiles.Expand(new[]{0x00ae73,0xf27a16,1,1,0})),"both modes tinted on first launch");
             app.Invalid("empty");
             app.Invalid("truncated","1","2");
             app.Invalid("extra data","1","2","1","0","1","unrelated");
@@ -74,7 +71,7 @@ sealed partial class ModeFrame {
             app.settings=new[]{0,16777215,1,0,1};
             app.Persist();
             app.LoadOptions();
-            Verify(app.settings.SequenceEqual(new[]{0,16777215,1,0,1}) &&
+            Verify(app.settings.SequenceEqual(LocalFiles.Expand(new[]{0,16777215,1,0,1})) &&
                 Directory.GetFiles(dir).Length==1,"numeric round trip");
             Verify(Parse("モード切り替え、現在のモード: Codex")==0 &&
                 Parse("モード切り替え、現在のモード: ChatGPT")==1,"exact mode labels");
@@ -111,6 +108,14 @@ sealed partial class ModeFrame {
             string chat=Path.Combine(folder,"app","ChatGPT.exe");
             Verify(Target.Match(Target.Family,folder,chat) && !Target.Match("Different",folder,chat)
                    && !Target.Match(Target.Family,folder,Path.Combine(dir,"ChatGPT.exe")),"package identity and full path");
+            var desktop=Path.Combine(folder,"app","claude.exe");
+            Verify(Target.Match(Target.ClaudeFamily,folder,desktop,true) &&
+                !Target.Match(Target.ClaudeFamily,folder,desktop) &&
+                !Target.Match(Target.Family,folder,chat,true) &&
+                !Target.Match(Target.ClaudeFamily,folder,Path.Combine(folder,"claude-code","claude.exe"),true) &&
+                !Target.Match(Target.ClaudeFamily,folder,chat,true),"only packaged Claude desktop executable");
+            Verify(ClaudeMode(false,true)==0 && ClaudeMode(true,false)==1 &&
+                ClaudeMode(true,true)==-1 && ClaudeMode(false,false)==-1,"exclusive Claude mode selection");
             app.Invalid("over size limit",new string('1',LocalFiles.ConfigLimit+1));
             int[] first={12,34,1,0,1}, second={0,1,0,1,0};
             LocalFiles.Store(app.path,first);
@@ -127,7 +132,7 @@ sealed partial class ModeFrame {
             }
             var tmp=Directory.GetFiles(dir,"caption-*.tmp").Single();
             app.LoadOptions();
-            Verify(app.settings.SequenceEqual(second) && LocalFiles.ReadOptions(backup,false,first).SequenceEqual(first),
+            Verify(app.settings.SequenceEqual(LocalFiles.Expand(second)) && LocalFiles.ReadOptions(backup,false,first).SequenceEqual(first),
                 "ignore incomplete transaction after exit");
             File.Delete(tmp);
             bool failed=false;
@@ -138,12 +143,12 @@ sealed partial class ModeFrame {
                 LocalFiles.ReadOptions(app.path,false,first).SequenceEqual(second),"failed replace keeps original and cleans staging");
             File.WriteAllText(app.path,"incomplete");
             app.LoadOptions();
-            Verify(app.settings.SequenceEqual(first),"recover damaged primary");
+            Verify(app.settings.SequenceEqual(LocalFiles.Expand(first)),"recover damaged primary");
             LocalFiles.Store(app.path,second);
             Verify(LocalFiles.ReadOptions(backup,false,first).SequenceEqual(first),"preserve last valid backup");
             File.Delete(app.path);
             app.LoadOptions();
-            Verify(app.settings.SequenceEqual(first),"recover missing primary");
+            Verify(app.settings.SequenceEqual(LocalFiles.Expand(first)),"recover missing primary");
             File.Delete(backup);
             string legacy=Path.Combine(dir,"colors.txt");
             File.WriteAllLines(legacy,new[]{"15890966","44659","6","3","35","22","1","1"});
@@ -152,12 +157,30 @@ sealed partial class ModeFrame {
             File.Delete(legacy);
             app.settings=new[]{1,2,0,0,1};
             app.ResetColors();
-            Verify(app.settings.SequenceEqual(new[]{0x00ae73,0xf27a16,1,1,1}) &&
+            Verify(app.settings.SequenceEqual(LocalFiles.Expand(new[]{0x00ae73,0xf27a16,1,1,1})) &&
                    app.tint[0].Checked && app.tint[1].Checked && app.colors[1].Enabled,
                    "reset restores both tints and preserves tray preference");
             app.Persist();
             app.LoadOptions();
-            Verify(app.settings.SequenceEqual(new[]{0x00ae73,0xf27a16,1,1,1}),"reset survives reload");
+            Verify(app.settings.SequenceEqual(LocalFiles.Expand(new[]{0x00ae73,0xf27a16,1,1,1})),"reset survives reload");
+            File.Delete(app.path);
+            app.styles[2].SelectedIndex=2;
+            app.widths[2].Value=160;
+            app.transparency[2].Value=95;
+            app.settings[5]=0xabcdef;
+            app.tint[3].Checked=false;
+            app.Persist();
+            app.LoadOptions();
+            Verify(app.settings[5]==0xabcdef && app.settings[0]==0x00ae73 && app.settings[3]==1 &&
+                app.settings[8]==0 && app.settings[9]==0 && app.settings[15]==2 && app.settings[16]==160 &&
+                app.settings[17]==95 && !app.widths[0].Enabled && app.widths[2].Enabled,"independent styles and colors saved");
+            var original=File.ReadAllLines(app.path);
+            app.Invalid("truncated new settings",original.Take(5).ToArray());
+            foreach(var index in new[]{16,17,18}){
+                var invalid=(string[])original.Clone();
+                invalid[index]="200";
+                app.Invalid("out of range field "+index,invalid);
+            }
             File.Delete(app.path);
             var lang=Directory.CreateDirectory(Path.Combine(dir,"lang"));
             var langfile=Path.Combine(lang.FullName,"fr-FR.txt");

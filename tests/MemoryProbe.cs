@@ -86,7 +86,7 @@ sealed partial class ModeFrame {
                         if(button==null || Parse(button.Current.Name)<0)throw new InvalidOperationException("No mode selector");
                         break;
                     case "paint":
-                        app.lastPaint=0;
+                        app.gpt.LastPaint=0;
                         if(step=="paint" || i==1){
                             int color=ColorTranslator.ToWin32(Color.FromArgb(app.settings[0]|unchecked((int)0xff000000)));
                             if(DwmSetWindowAttribute(state.Window,CaptionColor,ref color,4)<0)throw new InvalidOperationException("DWM");
