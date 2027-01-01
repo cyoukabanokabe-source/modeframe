@@ -73,7 +73,7 @@ sealed class DiagnosticLog {
         lock(last){
             if(writeFailed)throw new IOException();
             var rows=Read();
-            return "ModeFrame "+Version+" | UTC | "+rows.Length.ToString(Inv)+"\r\n"+
+            return "ChatGPT・Codex色分け "+Version+" | UTC | "+rows.Length.ToString(Inv)+"\r\n"+
                 string.Join("\r\n",rows.Reverse());
         }
     }

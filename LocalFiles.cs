@@ -25,15 +25,39 @@ static class LocalFiles {
             }
         }
     }
+    // First five values retain the original settings in memory. Copy the shared
+    // colors and switches once, then edit each application independently.
+    internal const int Size=21, MaxWidth=160, MaxTransparency=95, LastStyle=6;
+    internal static int ColorSlot(int row){return row<2?row:row+3;}
+    internal static int StyleSlot(int row){return 9+3*row;}
+    internal static int[] Expand(int[] v){
+        if(v.Length==Size)return v;
+        if(v.Length!=5)throw new InvalidDataException();
+        return new[]{v[0],v[1],v[2],v[3],v[4],v[0],v[1],v[2],v[3],
+            0,12,20, 0,12,20, 0,12,20, 0,12,20};
+    }
+    static void Validate(int[] v){
+        if(v.Length!=Size || v[4]>1)throw new InvalidDataException();
+        for(int i=0;i<4;i++){
+            int c=ColorSlot(i),s=StyleSlot(i);
+            if(v[c]>0xffffff || v[c+2]>1 || v[s]>LastStyle ||
+               v[s+1]<1 || v[s+1]>MaxWidth || v[s+2]>MaxTransparency)throw new InvalidDataException();
+        }
+    }
     public static int[] ReadOptions(string file,bool legacy,int[] defaults){
         var v=ReadLines(file,ConfigLimit).Select(x=>int.Parse(x,NumberStyles.None,CultureInfo.InvariantCulture)).ToArray();
+        if(!legacy && v.Length>0 && v[0]==80000000){
+            var extended=v.Skip(1).ToArray();
+            Validate(extended);
+            return extended;
+        }
         if(v.Length<2 || !v.Take(2).All(n=>n>=0 && n<=0xffffff))throw new InvalidDataException();
         if(!legacy){
             if((v.Length!=4 && v.Length!=5) || !v.Skip(2).All(n=>n==0 || n==1))throw new InvalidDataException();
             return v.Length==5?v:new[]{v[0],v[1],1,v[2],v[3]};
         }
         if(v.Length!=4 && v.Length!=7 && v.Length!=8)throw new InvalidDataException();
-        int[] result=(int[])defaults.Clone();
+        int[] result=defaults.Take(5).ToArray();
         if(v[0]!=0xf27a16 && !(v.Length<8 && v[0]==0x1976ff))result[0]=v[0];
         if(v[1]!=0x00ae73){result[1]=v[1];result[3]=1;}
         return result;
@@ -46,7 +70,8 @@ static class LocalFiles {
         string backup=path+".bak";
         CheckPath(backup);
         string stage=Path.Combine(dir,"caption-"+Guid.NewGuid().ToString("N")+".tmp");
-        byte[] bytes=Encoding.UTF8.GetBytes(string.Join("\r\n",data.Select(x=>x.ToString(CultureInfo.InvariantCulture)))+"\r\n");
+        var stored=data.Length==Size?new[]{80000000}.Concat(data):data;
+        byte[] bytes=Encoding.UTF8.GetBytes(string.Join("\r\n",stored.Select(x=>x.ToString(CultureInfo.InvariantCulture)))+"\r\n");
         bool created=false;
         try{
             using(var f=new FileStream(stage,FileMode.CreateNew,FileAccess.Write,FileShare.None)){
